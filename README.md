@@ -10,7 +10,7 @@
 ![MySQL](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 
-*Disciplina de Redes Convergentes · Projeto do grupo: Solução de Alta Disponibilidade para Segurança Residencial Inteligente*/
+*Disciplina de Redes Convergentes · Projeto do grupo: Solução de Alta Disponibilidade para Segurança Residencial Inteligente*
 *João Victor Coelho Trigueiro · Integrante 2*
 
 </div>
