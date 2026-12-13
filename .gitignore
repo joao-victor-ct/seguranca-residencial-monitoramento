@@ -1,0 +1,4 @@
+.env
+cftv/
+__pycache__/
+*.pyc
