@@ -10,7 +10,7 @@
 ![MySQL](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 
-*Disciplina de Redes Convergentes · Projeto do grupo: Solução de Alta Disponibilidade para Segurança Residencial Inteligente*\
+*Disciplina de Redes Convergentes · Projeto do grupo: Solução de Alta Disponibilidade para Segurança Residencial Inteligente*
 *João Victor Coelho Trigueiro · Integrante 2*
 
 </div>
@@ -172,19 +172,38 @@ O esquema completo está em [`demo/sql/01_schema.sql`](demo/sql/01_schema.sql).
 
 ## 🚀 Como executar
 
-**Requisitos:** Docker Desktop (no Windows, com WSL 2) e Python 3.10+. Passo a passo completo, com solução de problemas: **[TUTORIAL.md](TUTORIAL.md)**.
+**Requisitos:** Docker com Compose v2 e Python 3.10+. O passo a passo completo, com instalação e solução de problemas, está no **[TUTORIAL.md](TUTORIAL.md)**, separado para **[Linux](TUTORIAL.md#-passo-a-passo-no-linux)** e **[Windows](TUTORIAL.md#-passo-a-passo-no-windows-powershell)**.
 
-```powershell
-cd demo
-Copy-Item .env.example .env                 # Linux/Mac: cp .env.example .env
-docker compose up -d                        # sobe Mosquitto, MySQL e logger
-docker compose logs -f logger               # espere "MQTT conectado, aguardando eventos" e saia com Ctrl+C
-py -m pip install paho-mqtt                 # Linux/Mac: python3 -m pip install paho-mqtt
-py app\simular_invasao.py                   # Linux/Mac: python3 app/simular_invasao.py
+### 🐧 Linux (bash)
+
+```bash
+git clone https://github.com/joao-victor-ct/seguranca-residencial-monitoramento.git
+cd seguranca-residencial-monitoramento/demo
+cp .env.example .env
+mkdir -p cftv                          # crie ANTES de subir, para não ficar com dono root
+docker compose up -d                   # use "sudo docker ..." se der "permission denied"
+docker compose logs -f logger          # espere "MQTT conectado, aguardando eventos" e saia com Ctrl+C
+python3 -m venv .venv && source .venv/bin/activate
+pip install paho-mqtt
+python app/simular_invasao.py
 docker compose exec mysql mysql -ulogger -p seguranca -t -e "SELECT * FROM v_ocorrencias_resumo; SELECT * FROM v_mb_por_dia;"
+sha256sum cftv/$(date +%Y/%m/%d)/cam1/clip_0001.mp4
 ```
 
-A senha pedida é o `MYSQL_PASSWORD` do `.env`. Para recomeçar do zero: `docker compose down -v` e `docker compose up -d`.
+### 🪟 Windows (PowerShell)
+
+```powershell
+cd C:\projetos\seguranca-residencial-monitoramento-main\demo   # pasta extraída do "Download ZIP"
+Copy-Item .env.example .env
+docker compose up -d                   # com o Docker Desktop aberto ("Engine running")
+docker compose logs -f logger          # espere "MQTT conectado, aguardando eventos" e saia com Ctrl+C
+py -m pip install paho-mqtt
+py app\simular_invasao.py
+docker compose exec mysql mysql -ulogger -p seguranca -t -e "SELECT * FROM v_ocorrencias_resumo; SELECT * FROM v_mb_por_dia;"
+Get-FileHash "cftv\$(Get-Date -Format 'yyyy\\MM\\dd')\cam1\clip_0001.mp4" -Algorithm SHA256
+```
+
+A senha pedida pelo MySQL é o `MYSQL_PASSWORD` do `.env` (padrão: `troque_esta_senha_tb`). Para recomeçar do zero: `docker compose down -v` e `docker compose up -d`. Se a porta 1883 estiver ocupada por outro programa, veja o passo L4/W4 do tutorial.
 
 ### A simulação
 
@@ -225,8 +244,11 @@ O SHA-256 é uma impressão digital de 64 caracteres calculada a partir do conte
 
 ✅ **Iguais:** o vídeo não foi alterado depois do registro. O clipe de 04/12 também continuava com o hash original (`d2358c…a73d`) nove dias depois.
 
+```bash
+sha256sum cftv/AAAA/MM/DD/cam1/clip_0001.mp4                          # Linux
+```
 ```powershell
-Get-FileHash cftv\AAAA\MM\DD\cam1\clip_0001.mp4 -Algorithm SHA256   # Linux/Mac: sha256sum ...
+Get-FileHash cftv\AAAA\MM\DD\cam1\clip_0001.mp4 -Algorithm SHA256   # Windows
 ```
 
 ## 🔒 Segurança
@@ -252,6 +274,7 @@ Get-FileHash cftv\AAAA\MM\DD\cam1\clip_0001.mp4 -Algorithm SHA256   # Linux/Mac:
 **Próximos passos**
 - Integrar os quatro ramos do grupo no mesmo broker MQTT, com TLS na porta 8883.
 - Gravar vídeo real das câmeras por RTSP e medir o MB/dia efetivo.
+- Detectar pessoa ou animal no vídeo (ex.: Frigate) para reduzir alarmes falsos com gatos e frutos.
 - Automatizar a cópia externa das evidências quando houver internet.
 
 ## 📁 Estrutura do repositório
