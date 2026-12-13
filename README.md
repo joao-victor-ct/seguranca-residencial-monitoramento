@@ -10,7 +10,7 @@
 ![MySQL](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 
-*Disciplina de Redes Convergentes · Projeto do grupo: Solução de Alta Disponibilidade para Segurança Residencial Inteligente*\
+*Disciplina de Redes Convergentes · Projeto do grupo: Solução de Alta Disponibilidade para Segurança Residencial Inteligente*
 *João Victor Coelho Trigueiro · Integrante 2*
 
 </div>
@@ -62,6 +62,8 @@ Esse é o papel deste ramo: garantir que **toda ocorrência fique registrada e q
 | Registrar data, horário, dispositivo, localização, imagens, ações e notificações | Cada campo tem uma coluna própria, ligada à ocorrência por chave estrangeira |
 | Continuar funcionando sem internet ou energia | Tudo roda localmente; câmeras, switch e servidor no nobreak |
 | Pelo menos três tecnologias da disciplina integradas | **Docker + MQTT + MySQL**, demonstrados juntos |
+
+> 📄 Detalhes de rede, endereçamento, política de armazenamento e integração: **[documentação técnica completa](docs/projeto-tecnico.md)**.
 
 ## 🧱 Arquitetura
 
@@ -283,30 +285,27 @@ Get-FileHash cftv\AAAA\MM\DD\cam1\clip_0001.mp4 -Algorithm SHA256   # Windows
 
 ## 📁 Estrutura do repositório
 
-```
-.
-├── README.md                    ← esta página
-├── TUTORIAL.md                  ← passo a passo de execução
-├── demo/                        ← código da demonstração
-│   ├── docker-compose.yml       ← sobe Mosquitto, MySQL e logger
-│   ├── .env.example             ← modelo das senhas
-│   ├── app/
-│   │   ├── logger.py            ← MQTT → MySQL + SHA-256
-│   │   ├── simular_invasao.py   ← encena a invasão
-│   │   └── requirements.txt
-│   ├── mosquitto/mosquitto.conf
-│   └── sql/01_schema.sql        ← tabelas, dados iniciais e views
-├── registro-gpsc/               ← registro do projeto na plataforma GPSC
-│   ├── 1-planejamento.md
-│   ├── 2-execucao.md
-│   ├── 3-analise.md
-│   ├── 4-finalizacao.md
-│   └── execucoes/               ← saída do terminal de cada execução
-└── docs/
-    ├── Parte_Joao_Victor_Monitoramento_MySQL.docx
-    ├── planta_cameras.png
-    └── parte_joao_victor.json   ← contrato de integração com o grupo
-```
+| Caminho | O que tem |
+|---|---|
+| [`README.md`](README.md) | Esta página: visão geral, como executar e resultados |
+| [`TUTORIAL.md`](TUTORIAL.md) | Passo a passo completo para **Linux** e **Windows**, com solução de problemas |
+| [`docs/projeto-tecnico.md`](docs/projeto-tecnico.md) | **Documentação técnica da parte:** planta, equipamentos, armazenamento, banco, rede, integração e segurança |
+| [`docs/planta_cameras.png`](docs/planta_cameras.png) | Planta do terreno com as 4 câmeras |
+| [`docs/parte_joao_victor.json`](docs/parte_joao_victor.json) | Resumo da parte em JSON, usado para combinar a integração com o grupo |
+| [`demo/`](demo/) | Código da demonstração (detalhado abaixo) |
+| [`registro-gpsc/`](registro-gpsc/) | Registro do projeto na plataforma GPSC: [planejamento](registro-gpsc/1-planejamento.md), [execução](registro-gpsc/2-execucao.md), [análise](registro-gpsc/3-analise.md), [finalização](registro-gpsc/4-finalizacao.md) e a [saída do terminal](registro-gpsc/execucoes/) de cada execução |
+
+**Código da demonstração (`demo/`)**
+
+| Arquivo | Função |
+|---|---|
+| [`docker-compose.yml`](demo/docker-compose.yml) | Sobe os 3 containers (Mosquitto, MySQL e logger) e liga um ao outro |
+| [`.env.example`](demo/.env.example) | Modelo das senhas; copie para `.env` antes de subir |
+| [`app/logger.py`](demo/app/logger.py) | Escuta os eventos no MQTT e grava no MySQL, calculando o SHA-256 de cada evidência |
+| [`app/simular_invasao.py`](demo/app/simular_invasao.py) | Encena a invasão, publicando os eventos que o Home Assistant e o Asterisk enviariam |
+| [`app/requirements.txt`](demo/app/requirements.txt) | Bibliotecas Python do logger |
+| [`mosquitto/mosquitto.conf`](demo/mosquitto/mosquitto.conf) | Configuração do broker MQTT |
+| [`sql/01_schema.sql`](demo/sql/01_schema.sql) | Cria as tabelas, os dados iniciais e as views; roda sozinho na primeira subida |
 
 ## 👥 O grupo
 

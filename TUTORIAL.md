@@ -74,7 +74,7 @@ cd seguranca-residencial-monitoramento/demo
 ls -a
 ```
 
-Você deve ver: `docker-compose.yml`, `app/`, `sql/`, `mosquitto/`, `README.md` e `.env.example`.
+Você deve ver: `docker-compose.yml`, `app/`, `sql/`, `mosquitto/` e `.env.example`.
 
 ### L3. Criar o arquivo de senhas e a pasta das gravações
 
