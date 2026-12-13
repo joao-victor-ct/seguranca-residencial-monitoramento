@@ -1,7 +1,7 @@
 # 1. Planejamento
 
-Projeto: **Solução de Alta Disponibilidade para Segurança Residencial Inteligente**
-Objetivo #2: **Ramo de Monitoramento por Vídeo e Banco de Dados (Câmeras e MySQL)** · Experimental
+Projeto: **Solução de Alta Disponibilidade para Segurança Residencial Inteligente**<br>
+Objetivo #2: **Ramo de Monitoramento por Vídeo e Banco de Dados (Câmeras e MySQL)** · Experimental<br>
 Responsável: João Victor Coelho Trigueiro (Integrante 2)
 
 ## Cenário 1 – Captura de evidências por câmeras IP e registro de ocorrências no MySQL
