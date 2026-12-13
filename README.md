@@ -45,9 +45,13 @@ Esse é o papel deste ramo: garantir que **toda ocorrência fique registrada e q
 
 ## 🎬 Vídeo de demonstração
 
-> 📺 **Em breve:** o link do vídeo no YouTube será adicionado aqui.
->
-> <!-- Substitua a linha acima por: [![Vídeo de demonstração](https://img.youtube.com/vi/ID_DO_VIDEO/0.jpg)](https://www.youtube.com/watch?v=ID_DO_VIDEO) -->
+<div align="center">
+
+[![Vídeo de demonstração no YouTube](https://img.youtube.com/vi/RAKiVk6XFHs/hqdefault.jpg)](https://www.youtube.com/watch?v=RAKiVk6XFHs)
+
+▶️ **[Assistir no YouTube](https://www.youtube.com/watch?v=RAKiVk6XFHs)**
+
+</div>
 
 ## 🧭 Visão geral da solução
 
