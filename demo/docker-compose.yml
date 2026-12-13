@@ -1,0 +1,39 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports: ["1883:1883"]
+    volumes: ["./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro"]
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-troque_esta_senha}
+      MYSQL_USER: logger
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-troque_esta_senha_tb}
+      MYSQL_DATABASE: seguranca
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./sql:/docker-entrypoint-initdb.d:ro
+    # sem "ports": o MySQL fica acessivel so dentro da rede do Docker
+    restart: unless-stopped
+
+  logger:
+    image: python:3.12-slim
+    working_dir: /app
+    command: sh -c "pip install --no-cache-dir -r requirements.txt && python logger.py"
+    environment:
+      MQTT_HOST: mosquitto
+      DB_HOST: mysql
+      DB_USER: logger
+      DB_PASSWORD: ${MYSQL_PASSWORD:-troque_esta_senha_tb}
+      DB_NAME: seguranca
+      PYTHONUNBUFFERED: "1"   # mostra as mensagens do logger na hora em 'docker compose logs'
+    volumes:
+      - ./app:/app:ro
+      - ./cftv:/srv/cftv
+    depends_on: [mosquitto, mysql]
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
