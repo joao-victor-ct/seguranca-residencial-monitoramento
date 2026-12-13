@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🛡️ Segurança Residencial Inteligente
+# 🏠 Segurança Residencial Inteligente
 ## Ramo de Monitoramento por Vídeo e Banco de Dados
 
 **Câmeras IP · Armazenamento das gravações · Registro das ocorrências em MySQL · Prova de integridade com SHA-256**
@@ -59,7 +59,7 @@ Esse é o papel deste ramo: garantir que **toda ocorrência fique registrada e q
 | Continuar funcionando sem internet ou energia | Tudo roda localmente; câmeras, switch e servidor no nobreak |
 | Pelo menos três tecnologias da disciplina integradas | **Docker + MQTT + MySQL**, demonstrados juntos |
 
-## 🏗️ Arquitetura
+## 🧱 Arquitetura
 
 ```mermaid
 flowchart LR
@@ -91,7 +91,7 @@ flowchart LR
 
 Esse é o **contrato de integração** combinado com os outros ramos do grupo (ver [`docs/parte_joao_victor.json`](docs/parte_joao_victor.json)).
 
-## 🗺️ Câmeras na planta
+## 📍 Câmeras na planta
 
 <div align="center">
 <img src="docs/planta_cameras.png" alt="Planta do terreno de 12 por 30 metros com a casa ao centro e as quatro câmeras com seus campos de visão" width="520">
@@ -129,7 +129,7 @@ As câmeras ficam nas paredes da casa, a ~3 m de altura e **abaixo da copa das �
 - **Local:** HD dedicado, em `/srv/cftv/ANO/MÊS/DIA/câmera/` (ex.: `/srv/cftv/2026/12/12/cam1/clip_0001.mp4`).
 - **Retenção:** ~930 GB úteis em 1 TB ÷ ~44 GB/dia ≈ **3 semanas** de gravação contínua, com sobrescrita do mais antigo. Os clipes de ocorrência ficam protegidos por 90 dias.
 
-## 🗄️ Banco de dados
+## 📦 Banco de dados
 
 ```mermaid
 erDiagram

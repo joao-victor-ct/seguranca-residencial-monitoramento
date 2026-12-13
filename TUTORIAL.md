@@ -290,7 +290,7 @@ A simulação publica estes eventos (horários relativos ao início):
 
 ---
 
-## 🛠️ Problemas comuns
+## 🔧 Problemas comuns
 
 | Sintoma | Sistema | Solução |
 |---|---|---|
@@ -307,7 +307,7 @@ A simulação publica estes eventos (horários relativos ao início):
 
 ---
 
-## ⚠️ Limitações da demonstração
+## 🚧 Limitações da demonstração
 
 - As mídias são **simuladas** (bytes aleatórios com o tamanho real esperado), não vídeos de câmeras. No sistema real, as 4 câmeras IP gravam via RTSP no HD de CFTV, no mesmo padrão de pastas `/srv/cftv/AAAA/MM/DD/camX/`.
 - Os eventos vêm do script de simulação. Na integração final, quem publica é o Home Assistant (Integrante 1) e o Asterisk (Integrante 3), usando os mesmos tópicos e campos JSON.
