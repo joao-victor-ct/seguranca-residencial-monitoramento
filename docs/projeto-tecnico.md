@@ -1,6 +1,6 @@
 # Documentação técnica – Monitoramento por Vídeo e Banco de Dados
 
-Projeto de Redes Convergentes · Sistema Inteligente de Segurança Residencial
+Projeto de Redes Convergentes · Sistema Inteligente de Segurança Residencial<br>
 **Integrante 2: João Victor Coelho Trigueiro**
 
 [← Voltar ao README](../README.md)
