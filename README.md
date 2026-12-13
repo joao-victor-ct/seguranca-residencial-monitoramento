@@ -252,7 +252,6 @@ Get-FileHash cftv\AAAA\MM\DD\cam1\clip_0001.mp4 -Algorithm SHA256   # Linux/Mac:
 **Próximos passos**
 - Integrar os quatro ramos do grupo no mesmo broker MQTT, com TLS na porta 8883.
 - Gravar vídeo real das câmeras por RTSP e medir o MB/dia efetivo.
-- Detectar pessoa ou animal no vídeo (ex.: Frigate) para reduzir alarmes falsos com gatos e frutos.
 - Automatizar a cópia externa das evidências quando houver internet.
 
 ## 📁 Estrutura do repositório
