@@ -1,0 +1,110 @@
+{
+  "integrante": 2,
+  "nome": "João Victor Coelho Trigueiro",
+  "titulo": "Monitoramento Visual, Armazenamento e Banco de Dados (MySQL)",
+  "cenario": "Captura de imagens e vídeos dos pontos vulneráveis do terreno (portão frontal, jardim com árvore/poste, corredores laterais e quintal dos fundos) para confirmar visualmente invasões, controlar o volume diário armazenado (MB/dia) e registrar todo o histórico no MySQL.",
+  "hardware": [
+    {
+      "item": "Câmera IP PoE 2MP Full HD bullet, IR 30 m, IP67 (Intelbras VIP 1230 B)",
+      "quantidade": 4,
+      "preco_unitario_brs": 350.0,
+      "faixa_observada_brs": "260–440",
+      "links": [
+        "https://www.kabum.com.br/produto/659905/camera-ip-vipc-1230-bullet-g2",
+        "https://www.kabum.com.br/produto/776345/kit-4-cameras-intelbras-vip-1230-b-g4-black-bullet-full-hd-poe-via-rede-ip-ip67-e-visao-noturna-30m"
+      ]
+    },
+    {
+      "item": "HD 1 TB para CFTV 24/7 (WD Purple WD11PURZ)",
+      "quantidade": 1,
+      "preco_unitario_brs": 1000.0,
+      "faixa_observada_brs": "730–1050",
+      "links": [
+        "https://www.kabum.com.br/produto/506011/hd-wd-purple-surveillance-1tb-3-5-wd11purz",
+        "https://www.pichau.com.br/hd-wd-purple-1tb-3-5-5400rpm-sata-iii-6gb-s-cache-64mb-wd11purz"
+      ]
+    }
+  ],
+  "custo_total_estimado_brs": 2400.0,
+  "software": [
+    "MySQL 8.4 (container Docker)",
+    "Home Assistant (integração/gravação por evento)",
+    "Mosquitto MQTT (recebe eventos)",
+    "logger.py (MQTT → MySQL, hash SHA-256 das evidências)"
+  ],
+  "configuracao": "Câmeras fixadas nas paredes da casa a ~3 m (abaixo da copa das árvores), H.265, 1080p, 15 fps, gravação contínua a 1 Mbps + clipe/snapshot por evento; esquema MySQL com zonas, dispositivos, ocorrencias, evidencias, acoes e notificacoes.",
+  "origem_dados": "Fluxos RTSP das 4 câmeras e eventos de ocorrência/ação/notificação publicados em MQTT pelo Home Assistant e pelo Asterisk.",
+  "extracao_dados": "Ao detectar ocorrência, a câmera gera snapshot e clipe no HD de CFTV (/srv/cftv/AAAA/MM/DD/camX/); o logger recebe o evento por MQTT e executa INSERT no MySQL com metadados, caminho e SHA-256 da mídia.",
+  "variaveis_configuradas": {
+    "resolucao": "1920x1080",
+    "codec": "H.265",
+    "fps": 15,
+    "bitrate_continuo_mbps": 1,
+    "bitrate_evento_mbps": 2,
+    "duracao_clipe_s": 60,
+    "retencao_continua_dias": 21,
+    "retencao_eventos_dias": 90
+  },
+  "variaveis_observadas": {
+    "mb_dia_continuo": 43200,
+    "mb_dia_por_evento": 900,
+    "mb_dia_snapshots": 20,
+    "dias_retencao_1tb": 21,
+    "registros_mysql_por_ocorrencia": "~10 linhas (<10 KB)"
+  },
+  "rede": {
+    "topologia": "Estrela física (câmeras ligadas ao switch PoE+ central)",
+    "nos": [
+      "4 câmeras IP PoE",
+      "switch gerenciável PoE+",
+      "servidor central (gravação + MySQL)"
+    ],
+    "enlaces": "Cat6 outdoor (dados + PoE no mesmo cabo)",
+    "interfaces": "RJ45 100 Mbps/1 Gbps nas câmeras; portas Gigabit PoE+ no switch",
+    "tecnologias": "Ethernet IEEE 802.3, PoE (802.3af/at), VLAN 802.1Q",
+    "enderecamento": "VLAN 30 – 192.168.30.0/24 (câmeras 192.168.30.11–.14, IP estático)",
+    "roteamento": "Inter-VLAN apenas VLAN 30 ↔ servidor (VLAN 10); câmeras sem acesso à internet",
+    "protocolos": "RTSP (TCP 554), ONVIF, MQTT (eventos), MySQL (TCP 3306 só na rede interna do Docker)",
+    "servicos": "Streaming RTSP, armazenamento em HD dedicado, MySQL",
+    "seguranca": "Credenciais fortes RTSP/ONVIF, VLAN isolada, MySQL sem porta publicada, usuário de aplicação com privilégio mínimo, SHA-256 das evidências, cópia externa criptografada das evidências de ocorrências"
+  },
+  "medicao": "Simular invasão e comprovar no MySQL: data/hora, dispositivo, zona, caminho e SHA-256 das mídias, ações e notificações; conferir MB/dia gravados com a view v_mb_por_dia.",
+  "contrato_integracao_mqtt": {
+    "seguranca/ocorrencia/nova": [
+      "evento_uuid",
+      "timestamp",
+      "zona",
+      "dispositivo",
+      "nivel",
+      "descricao"
+    ],
+    "seguranca/ocorrencia/acao": [
+      "evento_uuid",
+      "timestamp",
+      "tipo",
+      "dispositivo",
+      "detalhe",
+      "resultado"
+    ],
+    "seguranca/ocorrencia/notificacao": [
+      "evento_uuid",
+      "timestamp",
+      "canal",
+      "destino",
+      "status",
+      "opcao_ura"
+    ],
+    "seguranca/ocorrencia/evidencia": [
+      "evento_uuid",
+      "timestamp",
+      "dispositivo",
+      "tipo",
+      "caminho",
+      "duracao_s"
+    ],
+    "seguranca/ocorrencia/encerrada": [
+      "evento_uuid",
+      "timestamp"
+    ]
+  }
+}
