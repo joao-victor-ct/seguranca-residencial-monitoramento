@@ -1,0 +1,72 @@
+PS C:\projetos\demo> ^C
+PS C:\projetos\demo> docker compose exec mysql mysqladmin ping -ulogger -p<senha>
+mysqladmin: [Warning] Using a password on the command line interface can be insecure.
+mysqld is alive
+PS C:\projetos\demo> py app\simular_invasao.py
+== Simulacao: pessoa entra pelo portao ==
+[+  0s] nova: {'zona': 'portao', 'dispositivo': 'pir_portao', 'nivel': 'suspeita', 'descricao': 'PIR + abertura do portao', 'evento_uuid': '501e1e3e-bc9a-44f8-a414-e2cdfde3b559', 'timestamp': '2026-12-12T02:52:15.855'}
+[+  1s] evidencia: {'dispositivo': 'cam1', 'tipo': 'snapshot', 'caminho': '/srv/cftv/2026/12/12/cam1/snap_0001.jpg', 'evento_uuid': '501e1e3e-bc9a-44f8-a414-e2cdfde3b559', 'timestamp': '2026-12-12T02:52:16.855'}
+[+  2s] acao: {'tipo': 'refletor', 'dispositivo': 'refletor1', 'detalhe': 'Refletor da frente ligado', 'evento_uuid': '501e1e3e-bc9a-44f8-a414-e2cdfde3b559', 'timestamp': '2026-12-12T02:52:17.855'}
+[+  3s] acao: {'tipo': 'tts', 'dispositivo': 'corneta1', 'detalhe': 'Aviso: imovel monitorado', 'evento_uuid': '501e1e3e-bc9a-44f8-a414-e2cdfde3b559', 'timestamp': '2026-12-12T02:52:18.855'}
+[+ 20s] acao: {'tipo': 'sirene', 'dispositivo': 'sirene1', 'detalhe': 'Invasor ignorou avisos', 'evento_uuid': '501e1e3e-bc9a-44f8-a414-e2cdfde3b559', 'timestamp': '2026-12-12T02:52:35.855'}
+[+ 25s] evidencia: {'dispositivo': 'cam1', 'tipo': 'video', 'duracao_s': 60, 'caminho': '/srv/cftv/2026/12/12/cam1/clip_0001.mp4', 'evento_uuid': '501e1e3e-bc9a-44f8-a414-e2cdfde3b559', 'timestamp': '2026-12-12T02:52:40.855'}
+[+ 26s] evidencia: {'dispositivo': 'cam4', 'tipo': 'video', 'duracao_s': 60, 'caminho': '/srv/cftv/2026/12/12/cam4/clip_0002.mp4', 'evento_uuid': '501e1e3e-bc9a-44f8-a414-e2cdfde3b559', 'timestamp': '2026-12-12T02:52:41.855'}
+[+ 21s] notificacao: {'canal': 'sip', 'destino': 'ramal_proprietario', 'status': 'atendida', 'opcao_ura': '2', 'evento_uuid': '501e1e3e-bc9a-44f8-a414-e2cdfde3b559', 'timestamp': '2026-12-12T02:52:36.855'}
+[+ 22s] notificacao: {'canal': 'push', 'destino': 'app_home_assistant', 'status': 'enviada', 'evento_uuid': '501e1e3e-bc9a-44f8-a414-e2cdfde3b559', 'timestamp': '2026-12-12T02:52:37.855'}
+[+ 90s] encerrada: {'evento_uuid': '501e1e3e-bc9a-44f8-a414-e2cdfde3b559', 'timestamp': '2026-12-12T02:53:45.855'}
+
+Confira no MySQL:
+ docker compose exec mysql mysql -ulogger -p seguranca -e 'SELECT * FROM v_ocorrencias_resumo; SELECT * FROM v_mb_por_dia;'
+PS C:\projetos\demo> docker compose exec mysql mysql -ulogger -p<senha> seguranca -t -e "SELECT * FROM v_ocorrencias_resumo; SELECT * FROM v_mb_por_dia; SELECT tipo, detalhe, data_hora FROM acoes; SELECT canal, status, opcao_ura FROM notificacoes; SELECT caminho, tamanho_bytes, sha256 FROM evidencias;"
+mysql: [Warning] Using a password on the command line interface can be insecure.
++------+-------------------------+----------------+-------------+---------+-----------+----------------+-----------+------------------+
+| id   | inicio                  | zona           | dispositivo | nivel   | status    | qtd_evidencias | qtd_acoes | qtd_notificacoes |
++------+-------------------------+----------------+-------------+---------+-----------+----------------+-----------+------------------+
+|    1 | 2026-12-12 02:52:15.855 | Portao frontal | pir_portao  | invasao | encerrada |              3 |         3 |                2 |
++------+-------------------------+----------------+-------------+---------+-----------+----------------+-----------+------------------+
++------------+----------+-------------+
+| dia        | arquivos | mb_gravados |
++------------+----------+-------------+
+| 2026-12-12 |        3 |       30.20 |
++------------+----------+-------------+
++----------+---------------------------+-------------------------+
+| tipo     | detalhe                   | data_hora               |
++----------+---------------------------+-------------------------+
+| refletor | Refletor da frente ligado | 2026-12-12 02:52:17.855 |
+| tts      | Aviso: imovel monitorado  | 2026-12-12 02:52:18.855 |
+| sirene   | Invasor ignorou avisos    | 2026-12-12 02:52:35.855 |
++----------+---------------------------+-------------------------+
++-------+----------+-----------+
+| canal | status   | opcao_ura |
++-------+----------+-----------+
+| sip   | atendida | 2         |
+| push  | enviada  | NULL      |
++-------+----------+-----------+
++-----------------------------------------+---------------+------------------------------------------------------------------+
+| caminho                                 | tamanho_bytes | sha256                                                           |
++-----------------------------------------+---------------+------------------------------------------------------------------+
+| /srv/cftv/2026/12/12/cam1/snap_0001.jpg |        200000 | 75eeef96504051f768745291b829bc1652a65dd66f00548e8ff66eddf7993b16 |
+| /srv/cftv/2026/12/12/cam1/clip_0001.mp4 |      15000000 | a120a1e4042fc1086a6133f808660757cea6655ebeddeaa019423c187108a274 |
+| /srv/cftv/2026/12/12/cam4/clip_0002.mp4 |      15000000 | eceff5ac9dc27417d7088d7f0cfa62cdb771c725af24eeecfffa8c332add808e |
++-----------------------------------------+---------------+------------------------------------------------------------------+
+PS C:\projetos\demo> Get-FileHash cftv\2026\12\12\cam1\clip_0001.mp4 -Algorithm SHA256
+
+Algorithm       Hash
+---------       ----
+SHA256          A120A1E4042FC1086A6133F808660757CEA6655EBEDDEAA019423C187108A274
+
+
+PS C:\projetos\demo> docker compose logs -f logger
+logger-1  | Collecting paho-mqtt>=2.0 (from -r requirements.txt (line 1))
+logger-1  |   Downloading paho_mqtt-2.2.0-py3-none-any.whl.metadata (24 kB)
+logger-1  | Collecting mysql-connector-python>=8.4 (from -r requirements.txt (line 2))
+logger-1  |   Downloading mysql_connector_python-26.10.0-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (11 kB)
+logger-1  | Downloading paho_mqtt-2.2.0-py3-none-any.whl (77 kB)
+logger-1  | Downloading mysql_connector_python-26.10.0-cp312-cp312-manylinux_2_28_x86_64.whl (21.5 MB)
+logger-1  |    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 21.5/21.5 MB 6.8 MB/s eta 0:00:00
+logger-1  | Installing collected packages: paho-mqtt, mysql-connector-python
+logger-1  | Successfully installed mysql-connector-python-26.10.0 paho-mqtt-2.2.0
+logger-1  | WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+logger-1  |
+logger-1  | [notice] A new release of pip is available: 25.0.1 -> 26.3.1
+logger-1  | [notice] To update, run: pip install --upgrade pip

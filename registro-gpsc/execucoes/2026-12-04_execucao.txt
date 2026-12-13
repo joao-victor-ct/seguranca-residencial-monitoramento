@@ -1,0 +1,82 @@
+PS C:\projetos\demo> Get-Date
+
+sexta-feira, 4 de dezembro de 2026 18:15:49
+
+
+PS C:\projetos\demo> Get-ChildItem -Force
+
+
+    Diretório: C:\projetos\demo
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        04/12/2026     17:54                app
+d-----        04/12/2026     17:54                mosquitto
+d-----        04/12/2026     17:54                sql
+-a----        04/12/2026     18:14             47 .env
+-a----        03/12/2026     03:08             74 .env.example
+-a----        03/12/2026     03:08           1080 docker-compose.yml
+-a----        03/12/2026     03:08            390 README.md
+
+
+PS C:\projetos\demo> docker compose up -d
+[+] up 5/5
+ ✔ Network demo_default       Created                                                   0.1s
+ ✔ Volume demo_mysql_data     Created                                                   0.0s
+ ✔ Container demo-mysql-1     Started                                                   1.3s
+ ✔ Container demo-mosquitto-1 Started                                                   1.0s
+ ✔ Container demo-logger-1    Started                                                   1.5s
+PS C:\projetos\demo> docker compose ps
+NAME               IMAGE                 COMMAND                  SERVICE     CREATED         STATUS         PORTS
+demo-logger-1      python:3.12-slim      "sh -c 'pip install …"   logger      3 seconds ago   Up 2 seconds
+demo-mosquitto-1   eclipse-mosquitto:2   "/docker-entrypoint.…"   mosquitto   4 seconds ago   Up 3 seconds   0.0.0.0:1883->1883/tcp, [::]:1883->1883/tcp
+demo-mysql-1       mysql:8.4             "docker-entrypoint.s…"   mysql       4 seconds ago   Up 2 seconds   3306/tcp, 33060/tcp
+PS C:\projetos\demo> py app\simular_invasao.py
+== Simulacao: pessoa entra pelo portao ==
+[+  0s] nova: {'zona': 'portao', 'dispositivo': 'pir_portao', 'nivel': 'suspeita', 'descricao': 'PIR + abertura do portao', 'evento_uuid': 'aa021039-479b-4e45-968d-c1d49bf3457a', 'timestamp': '2026-12-04T18:17:00.418'}
+[+  1s] evidencia: {'dispositivo': 'cam1', 'tipo': 'snapshot', 'caminho': '/srv/cftv/2026/12/04/cam1/snap_0001.jpg', 'evento_uuid': 'aa021039-479b-4e45-968d-c1d49bf3457a', 'timestamp': '2026-12-04T18:17:01.418'}
+[+  2s] acao: {'tipo': 'refletor', 'dispositivo': 'refletor1', 'detalhe': 'Refletor da frente ligado', 'evento_uuid': 'aa021039-479b-4e45-968d-c1d49bf3457a', 'timestamp': '2026-12-04T18:17:02.418'}
+[+  3s] acao: {'tipo': 'tts', 'dispositivo': 'corneta1', 'detalhe': 'Aviso: imovel monitorado', 'evento_uuid': 'aa021039-479b-4e45-968d-c1d49bf3457a', 'timestamp': '2026-12-04T18:17:03.418'}
+[+ 20s] acao: {'tipo': 'sirene', 'dispositivo': 'sirene1', 'detalhe': 'Invasor ignorou avisos', 'evento_uuid': 'aa021039-479b-4e45-968d-c1d49bf3457a', 'timestamp': '2026-12-04T18:17:20.418'}
+[+ 25s] evidencia: {'dispositivo': 'cam1', 'tipo': 'video', 'duracao_s': 60, 'caminho': '/srv/cftv/2026/12/04/cam1/clip_0001.mp4', 'evento_uuid': 'aa021039-479b-4e45-968d-c1d49bf3457a', 'timestamp': '2026-12-04T18:17:25.418'}
+[+ 26s] evidencia: {'dispositivo': 'cam4', 'tipo': 'video', 'duracao_s': 60, 'caminho': '/srv/cftv/2026/12/04/cam4/clip_0002.mp4', 'evento_uuid': 'aa021039-479b-4e45-968d-c1d49bf3457a', 'timestamp': '2026-12-04T18:17:26.418'}
+[+ 21s] notificacao: {'canal': 'sip', 'destino': 'ramal_proprietario', 'status': 'atendida', 'opcao_ura': '2', 'evento_uuid': 'aa021039-479b-4e45-968d-c1d49bf3457a', 'timestamp': '2026-12-04T18:17:21.418'}
+[+ 22s] notificacao: {'canal': 'push', 'destino': 'app_home_assistant', 'status': 'enviada', 'evento_uuid': 'aa021039-479b-4e45-968d-c1d49bf3457a', 'timestamp': '2026-12-04T18:17:22.418'}
+[+ 90s] encerrada: {'evento_uuid': 'aa021039-479b-4e45-968d-c1d49bf3457a', 'timestamp': '2026-12-04T18:18:30.418'}
+
+Confira no MySQL:
+ docker compose exec mysql mysql -ulogger -p seguranca -e 'SELECT * FROM v_ocorrencias_resumo; SELECT * FROM v_mb_por_dia;'
+PS C:\projetos\demo> docker compose exec mysql mysql -ulogger -p<senha> seguranca -t -e "SELECT * FROM v_ocorrencias_resumo; SELECT * FROM v_mb_por_dia; SELECT tipo, detalhe, data_hora FROM acoes; SELECT canal, status, opcao_ura FROM notificacoes; SELECT caminho, tamanho_bytes, sha256 FROM evidencias;"
+mysql: [Warning] Using a password on the command line interface can be insecure.
++------+-------------------------+----------------+-------------+---------+-----------+----------------+-----------+------------------+
+| id   | inicio                  | zona           | dispositivo | nivel   | status    | qtd_evidencias | qtd_acoes | qtd_notificacoes |
++------+-------------------------+----------------+-------------+---------+-----------+----------------+-----------+------------------+
+|    1 | 2026-12-04 18:17:00.418 | Portao frontal | pir_portao  | invasao | encerrada |              3 |         3 |                2 |
++------+-------------------------+----------------+-------------+---------+-----------+----------------+-----------+------------------+
++------------+----------+-------------+
+| dia        | arquivos | mb_gravados |
++------------+----------+-------------+
+| 2026-12-04 |        3 |       30.20 |
++------------+----------+-------------+
++----------+---------------------------+-------------------------+
+| tipo     | detalhe                   | data_hora               |
++----------+---------------------------+-------------------------+
+| refletor | Refletor da frente ligado | 2026-12-04 18:17:02.418 |
+| tts      | Aviso: imovel monitorado  | 2026-12-04 18:17:03.418 |
+| sirene   | Invasor ignorou avisos    | 2026-12-04 18:17:20.418 |
++----------+---------------------------+-------------------------+
++-------+----------+-----------+
+| canal | status   | opcao_ura |
++-------+----------+-----------+
+| sip   | atendida | 2         |
+| push  | enviada  | NULL      |
++-------+----------+-----------+
++-----------------------------------------+---------------+------------------------------------------------------------------+
+| caminho                                 | tamanho_bytes | sha256                                                           |
++-----------------------------------------+---------------+------------------------------------------------------------------+
+| /srv/cftv/2026/12/04/cam1/snap_0001.jpg |        200000 | 5cfc22c1e29fc7cd08b92d152ebbcd5a62a5a53137314f145df3e698a900d223 |
+| /srv/cftv/2026/12/04/cam1/clip_0001.mp4 |      15000000 | d2358c2414e1a7187a8a86b07791ec12bfb7d388e082a6b3553639ff8ec8a73d |
+| /srv/cftv/2026/12/04/cam4/clip_0002.mp4 |      15000000 | be97a2138fdcb248879f537f0b8cc9123fd71d9a08d67a6561e1b7c0c8c14b51 |
++-----------------------------------------+---------------+------------------------------------------------------------------+
+PS C:\projetos\demo>
